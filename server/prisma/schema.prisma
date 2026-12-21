@@ -1,0 +1,166 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  ADMIN
+  MANAGER
+  TECHNICIAN
+  EMPLOYEE
+}
+
+enum Priority {
+  LOW
+  MEDIUM
+  HIGH
+  CRITICAL
+}
+
+enum AssetCondition {
+  GOOD
+  FAIR
+  POOR
+  OUT_OF_SERVICE
+}
+
+enum RequestStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+enum WorkOrderStatus {
+  OPEN
+  ASSIGNED
+  IN_PROGRESS
+  COMPLETED
+  CLOSED
+}
+
+model User {
+  id           Int      @id @default(autoincrement())
+  name         String
+  email        String   @unique
+  passwordHash String
+  role         Role
+  active       Boolean  @default(true)
+  createdAt    DateTime @default(now())
+
+  requests          MaintenanceRequest[] @relation("Requester")
+  reviewedRequests  MaintenanceRequest[] @relation("Reviewer")
+  assignedWorkOrders WorkOrder[]         @relation("Assignee")
+  updates           WorkOrderUpdate[]
+  auditLogs         AuditLog[]
+}
+
+model Asset {
+  id           Int            @id @default(autoincrement())
+  assetCode    String         @unique
+  name         String
+  category     String
+  location     String
+  serialNumber String?
+  purchaseDate DateTime?
+  condition    AssetCondition @default(GOOD)
+  createdAt    DateTime       @default(now())
+
+  requests MaintenanceRequest[]
+}
+
+model MaintenanceRequest {
+  id           Int           @id @default(autoincrement())
+  requesterId  Int
+  assetId      Int
+  title        String
+  description  String
+  priority     Priority      @default(MEDIUM)
+  status       RequestStatus @default(PENDING)
+  reviewNote   String?
+  reviewedById Int?
+  createdAt    DateTime      @default(now())
+
+  requester User      @relation("Requester", fields: [requesterId], references: [id])
+  reviewer  User?     @relation("Reviewer", fields: [reviewedById], references: [id])
+  asset     Asset     @relation(fields: [assetId], references: [id])
+  workOrder WorkOrder?
+
+  @@index([status])
+  @@index([assetId])
+}
+
+model WorkOrder {
+  id                   Int             @id @default(autoincrement())
+  requestId            Int             @unique
+  assignedTechnicianId Int?
+  status               WorkOrderStatus @default(OPEN)
+  priority             Priority        @default(MEDIUM)
+  instructions         String?
+  dueAt                DateTime?
+  completedAt          DateTime?
+  closedAt             DateTime?
+  createdAt            DateTime        @default(now())
+
+  request    MaintenanceRequest @relation(fields: [requestId], references: [id])
+  technician User?              @relation("Assignee", fields: [assignedTechnicianId], references: [id])
+  partsUsed  InventoryTransaction[]
+  updates    WorkOrderUpdate[]
+
+  @@index([status])
+  @@index([assignedTechnicianId])
+}
+
+model WorkOrderUpdate {
+  id          Int      @id @default(autoincrement())
+  workOrderId Int
+  authorId    Int
+  note        String
+  createdAt   DateTime @default(now())
+
+  workOrder WorkOrder @relation(fields: [workOrderId], references: [id])
+  author    User      @relation(fields: [authorId], references: [id])
+}
+
+model InventoryItem {
+  id            Int      @id @default(autoincrement())
+  partCode      String   @unique
+  name          String
+  quantity      Int      @default(0)
+  reorderLevel  Int      @default(5)
+  createdAt     DateTime @default(now())
+
+  transactions InventoryTransaction[]
+}
+
+model InventoryTransaction {
+  id          Int      @id @default(autoincrement())
+  itemId      Int
+  workOrderId Int?
+  quantity    Int // positive = stock added, negative = stock consumed
+  reason      String
+  createdAt   DateTime @default(now())
+
+  item      InventoryItem @relation(fields: [itemId], references: [id])
+  workOrder WorkOrder?    @relation(fields: [workOrderId], references: [id])
+
+  @@index([itemId])
+}
+
+model AuditLog {
+  id         Int      @id @default(autoincrement())
+  actorId    Int
+  entityType String
+  entityId   Int
+  action     String
+  oldValue   Json?
+  newValue   Json?
+  createdAt  DateTime @default(now())
+
+  actor User @relation(fields: [actorId], references: [id])
+
+  @@index([entityType, entityId])
+}

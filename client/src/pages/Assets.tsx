@@ -28,7 +28,6 @@ export default function Assets({ user }: { user: User }) {
 
   return (
     <div>
-      <h2>Assets</h2>
       <input placeholder="Search by name, code or category" value={search} onChange={(e) => setSearch(e.target.value)} />
       {error && <p className="error">{error}</p>}
       {canCreate && (
@@ -43,7 +42,7 @@ export default function Assets({ user }: { user: User }) {
         <thead><tr><th>Code</th><th>Name</th><th>Category</th><th>Location</th><th>Condition</th></tr></thead>
         <tbody>
           {assets.map((a) => (
-            <tr key={a.id}><td>{a.assetCode}</td><td>{a.name}</td><td>{a.category}</td><td>{a.location}</td><td>{a.condition}</td></tr>
+            <tr key={a.id}><td><code>{a.assetCode}</code></td><td>{a.name}</td><td>{a.category}</td><td>{a.location}</td><td>{a.condition}</td></tr>
           ))}
         </tbody>
       </table>

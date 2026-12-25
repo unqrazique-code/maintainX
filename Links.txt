@@ -1,0 +1,11 @@
+internal-postgresql://maintainx_db_user:BIqyQFYG48RvWU9yTpXRpF8yjDLGvUft@dpg-dckc1nbncjis73chv0ug-a/maintainx_db
+external-postgresql://maintainx_db_user:BIqyQFYG48RvWU9yTpXRpF8yjDLGvUft@dpg-dckc1nbncjis73chv0ug-a.singapore-postgres.render.com/maintainx_db
+
+$env:DATABASE_URL="postgresql://maintainx_db_user:BIqyQFYG48RvWU9yTpXRpF8yjDLGvUft@dpg-dckc1nbncjis73chv0ug-a.singapore-postgres.render.com/maintainx_db
+"; npm run db:seed
+
+render back- https://maintainx-api-yr57.onrender.com/api/health
+
+vercel front- https://maintain-x-pi.vercel.app/
+
+CRM-https://www.loom.com/share/f63f62b142ff420a844f9a26ce2b1648

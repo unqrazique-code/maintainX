@@ -52,7 +52,6 @@ export default function Inventory({ user }: { user: User }) {
 
   return (
     <div>
-      <h2>Spare parts inventory</h2>
       {error && <p className="error">{error}</p>}
 
       {isStaff && (
@@ -68,7 +67,7 @@ export default function Inventory({ user }: { user: User }) {
       {items.map((i) => (
         <div key={i.id} className="card">
           <div className="between">
-            <strong>{i.partCode} – {i.name}</strong>
+            <strong><code>{i.partCode}</code> – {i.name}</strong>
             <span className={i.lowStock ? "badge REJECTED" : "badge APPROVED"}>
               {i.quantity} in stock{i.lowStock ? " · LOW" : ""}
             </span>

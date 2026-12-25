@@ -45,7 +45,6 @@ export default function Requests({ user }: { user: User }) {
 
   return (
     <div>
-      <h2>{isStaff ? "Maintenance requests" : "My requests"}</h2>
       {error && <p className="error">{error}</p>}
 
       <form className="card" onSubmit={submit}>
@@ -70,7 +69,7 @@ export default function Requests({ user }: { user: User }) {
             <span className={`badge ${r.status}`}>{r.status}</span>
           </div>
           <p>{r.description}</p>
-          <small>{r.asset.assetCode} · {r.requester.name} · priority {r.priority}</small>
+          <small><code>{r.asset.assetCode}</code> · {r.requester.name} · priority {r.priority}</small>
           {isStaff && r.status === "PENDING" && (
             <div className="row">
               <button className="primary" onClick={() => review(r.id, "APPROVE")}>Approve</button>

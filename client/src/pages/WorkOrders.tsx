@@ -30,7 +30,6 @@ export default function WorkOrders({ user }: { user: User }) {
 
   return (
     <div>
-      <h2>Work orders</h2>
       {error && <p className="error">{error}</p>}
       {items.length === 0 && <p>No work orders.</p>}
       {items.map((w) => {
@@ -42,7 +41,7 @@ export default function WorkOrders({ user }: { user: User }) {
               <span className={`badge ${w.status}`}>{w.status.replace("_", " ")}</span>
             </div>
             <small>
-              {w.request.asset.assetCode} · {w.request.asset.location} · priority {w.priority}
+              <code>{w.request.asset.assetCode}</code> · {w.request.asset.location} · priority {w.priority}
               {w.overdue && <span className="error"> · OVERDUE</span>}
             </small>
             <p>{w.request.description}</p>
